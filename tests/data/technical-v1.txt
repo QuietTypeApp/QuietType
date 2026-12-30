@@ -1,0 +1,6 @@
+docker podman grafana prometheus kafka terraform ansible vagrant hypervisor minikube
+nodejs deno bunjs rollup vitejs eslint prettier babel reactjs vuejs
+fastapi django flask laravel rails dotnet nuget cmake gradle maven
+sqlite3 mysql mariadb mongodb elasticsearch cassandra memcached dynamodb cockroachdb influxdb
+windows linux macos ubuntu fedora debian freebsd android chrome firefox
+websocket oauth graphql protobuf grpc jsonapi markdown yaml regex utf8

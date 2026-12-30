@@ -1,0 +1,2 @@
+kolap	čavita	40
+kolap	šomera	30

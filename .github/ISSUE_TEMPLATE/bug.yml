@@ -1,0 +1,29 @@
+name: Report an app bug
+description: Report problems with installation, settings, undo or app compatibility.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report will be public.** Search existing issues first. Use invented examples only.
+        Leave out real messages, personal dictionaries, logs, screenshots and security vulnerabilities.
+  - type: input
+    id: versions
+    attributes:
+      label: QuietType version, Windows version and affected app
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include expected and actual behavior. Use made-up text in a blank document.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked that this report contains no private information.
+          required: true

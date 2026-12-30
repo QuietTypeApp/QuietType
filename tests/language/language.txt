@@ -1,0 +1,5 @@
+# A made-up language with every kind of letter in it, to prove that a folder is all a language needs.
+name = Test language
+code = zz
+letters = č š ł=l ž ń ж у к а р ẹ ı:I i:İ
+rules =

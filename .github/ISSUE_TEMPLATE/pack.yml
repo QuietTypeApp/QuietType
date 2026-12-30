@@ -1,0 +1,36 @@
+name: Propose a pack idea
+description: Suggest vocabulary, an overlay or a language pack.
+title: "[Pack] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report will be public.** Search existing issues first. Use invented examples only.
+        Leave out real messages, personal dictionaries, logs, screenshots and security vulnerabilities.
+  - type: input
+    id: pack
+    attributes:
+      label: Language and pack name
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would this improve and for whom?
+      description: Include a made-up example to fix and another to leave alone. For an implementation, link a pull request.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources and reuse permissions
+      description: Link any third-party data and licenses. Say if this is original work or an idea only. Never upload a personal dictionary.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked that this report contains no private information.
+          required: true

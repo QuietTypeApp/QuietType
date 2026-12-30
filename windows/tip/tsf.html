@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>QT|</title>
+<!-- Synthetic TSF fixture. No adapter script: the page only reports its own state in the title
+     so the in-sandbox harness can read results. Plain browser defaults, no white-space overrides. -->
+<style>body{font:16px sans-serif;margin:2rem} textarea,input,div{display:block;width:30rem;margin:.5rem 0} div{border:1px solid #888;min-height:3rem}</style>
+<label>textarea <textarea id="ta" rows="3"></textarea></label>
+<label>input <input id="in" type="text"></label>
+<label>contenteditable <div id="ce" contenteditable="true"></div></label>
+<label>password <input id="pw" type="password"></label>
+<script>
+const id = location.hash.slice(1) || "ta";
+const el = document.getElementById(id);
+// Only the field under test is shown, filling the top 200px, so the harness can click it to focus.
+for (const label of document.querySelectorAll("label")) if (!label.contains(el)) label.hidden = true;
+Object.assign(el.style, {position: "fixed", left: "0", top: "0", width: "100%", height: "200px", margin: "0", boxSizing: "border-box"});
+const value = () => el.isContentEditable ? el.textContent : el.value;
+function caret() {
+  if (!el.isContentEditable) return el.selectionStart === el.selectionEnd ? el.selectionStart : -1;
+  const s = getSelection();
+  if (!s.rangeCount || !s.isCollapsed) return -1;
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  r.setEnd(s.anchorNode, s.anchorOffset);
+  return r.toString().length;
+}
+// Non-breaking spaces show as "~" so the harness can tell them apart.
+// Titles are whitespace-trimmed and get a browser suffix, so encode spaces ("_"), non-breaking spaces ("~") and end with "|".
+let atPaste = "none";
+el.addEventListener("paste", () => { atPaste = bounds(); });
+let keys = 0; // keydown events the page received, to tell lost keys from lost text
+function bounds() {
+  if (!el.isContentEditable) return el.selectionStart + ":" + el.selectionEnd;
+  const sel = getSelection();
+  if (!sel.rangeCount) return "-1:-1";
+  const selected = sel.getRangeAt(0);
+  const prefix = document.createRange();
+  prefix.selectNodeContents(el);
+  prefix.setEnd(selected.startContainer, selected.startOffset);
+  const start = prefix.toString().length;
+  return start + ":" + (start + selected.toString().length);
+}
+function report() { document.title = "QT|" + id + "|" + caret() + "|" + keys + "|" + value().replace(/ /g, "_").replace(/\u00a0/g, "~").replace(/\r?\n/g, "^") + "|S" + bounds() + ";P" + atPaste; }
+document.addEventListener("keydown", (e) => {
+  keys += 1;
+  if (e.key === "Escape") {
+    atPaste = "none";
+    e.preventDefault();
+    if (el.isContentEditable) el.textContent = ""; else el.value = "";
+    el.focus();
+    report();
+  }
+});
+el.addEventListener("input", report);
+document.addEventListener("selectionchange", report);
+document.addEventListener("keyup", report);
+addEventListener("focus", () => el.focus());
+el.focus();
+report();
+setInterval(report, 100);
+</script>

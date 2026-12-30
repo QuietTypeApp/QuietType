@@ -1,0 +1,5 @@
+# English. What each line means: docs/Languages.md
+name = English
+code = en
+letters =
+rules = english-words split sound lone-i dropped-g real-words

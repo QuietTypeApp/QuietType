@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "destinations": [
+    { "asset": "BTC", "network": "Bitcoin", "address": "bc1qeqgz3l6txmvpln3jkg6f3x8dywh3e4zvvpda60" },
+    { "asset": "ETH", "network": "Ethereum", "chainId": 1, "address": "0x2111c4a979A72782d7256D162Bb921f20Fb3214F" },
+    { "asset": "ETH", "network": "Base", "chainId": 8453, "address": "0x2111c4a979A72782d7256D162Bb921f20Fb3214F" },
+    { "asset": "ETH", "network": "Arbitrum One", "chainId": 42161, "address": "0x2111c4a979A72782d7256D162Bb921f20Fb3214F" },
+    { "asset": "ETH", "network": "OP Mainnet", "chainId": 10, "address": "0x2111c4a979A72782d7256D162Bb921f20Fb3214F" },
+    { "asset": "BNB", "network": "BNB Smart Chain", "chainId": 56, "address": "0x2111c4a979A72782d7256D162Bb921f20Fb3214F" },
+    { "asset": "SOL", "network": "Solana", "address": "5cgk44uv94jSEPB2RWAZsE4M2LyXtjUtDkCAohR4aBiS" },
+    { "asset": "XMR", "network": "Monero", "address": "88oNNV2FJCLUCfkh2bFU9F3x1joKWvPw6VUsFZfGjGzsZN5y3hrmBfn749nCkzggwCZfBic6bbS5kPd616h4uqy33KuBpuA" },
+    { "asset": "ZEC", "network": "Zcash", "shieldedOnly": true, "address": "u1umn2w9f6l7l5xdm090fmzme9x2tmhmz62lnraf25x3upnp2974mwtgfzt8f2v5uzyu8e35m4hstt08028v73jgl94a249jahwukfwa7q" }
+  ]
+}

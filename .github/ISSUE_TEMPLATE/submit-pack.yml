@@ -1,0 +1,60 @@
+name: Submit a finished pack
+description: Request review and publication of a language pack or overlay.
+title: "[Pack review] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Search existing submissions first. Use invented examples.
+        Link reviewable source files. Do not upload personal dictionaries, restricted datasets, secrets or executables.
+        Submissions are reviewed before listing. Use the pack idea form for unfinished proposals.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Pack type
+      options:
+        - Base language (.qtpk)
+        - Vocabulary or rules overlay (.qtpack)
+    validations:
+      required: true
+  - type: input
+    id: identity
+    attributes:
+      label: Pack name, language code, script, version and supported QuietType version
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source link and build instructions
+      description: Link a public pull request or pinned source revision. Include the language folder and exact build steps or the readable overlay. Identify the previous version for updates.
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: Pack license, data sources and permissions
+      description: List each source URL, version, author, license link, modifications and required credits. Explain rights to modify, redistribute and use commercially. Identify original work. Mark unknown rights for review.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: How can we independently test this language?
+      description: Give the keyboard layout, test settings, invented typos and expected fixes, words that must stay unchanged and known limitations. Link any separate test corpus and its terms. Include counts of correct and wrong changes if available.
+    validations:
+      required: true
+  - type: textarea
+    id: review
+    attributes:
+      label: Language review and changes
+      description: Describe dialect coverage, who checked the examples by role, and whether another fluent reviewer is needed. Explain aggressive rules or very common entries.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have permission to share the material I submitted and included no private writing.
+          required: true

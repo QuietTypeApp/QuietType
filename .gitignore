@@ -1,0 +1,13 @@
+/.tools/
+/build*/
+/release/
+/out/
+/.vs/
+*.user
+*.dmp
+*.etl
+*.pdb
+*.zip
+/packs/es/words.txt
+/packs/es/seen.txt
+/packs/es/accents.tsv

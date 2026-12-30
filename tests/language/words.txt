@@ -1,0 +1,25 @@
+# word, tab, how often it was seen
+a	9000
+o	7000
+čavita	900
+šomera	800
+łurika	700
+žilepa	650
+ńomana	600
+жукара	500
+belẹta	450
+sırako	420
+iloma	400
+ne	3000
+na	2800
+šlo	1500
+šla	1400
+kolap	300
+mopila	280
+prezonda	260
+trubela	250
+vikora	240
+lampeka	230
+gorina	220
+i	5000
+šr	90

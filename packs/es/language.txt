@@ -1,0 +1,5 @@
+# Spanish, unfinished: a small proof that a second language works. See README.md
+name = Spanish
+code = es
+letters = á é í ñ ó ú ü
+rules =

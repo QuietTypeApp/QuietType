@@ -1,0 +1,135 @@
+# QuietType Overlay Pack: Work Polish
+# Balanced prose cleanup with slang expansion, real-word confusables and spelling-by-sound on.
+
+[pack]
+id = "work-polish"
+name = "Work Polish"
+version = "1.2"
+language = "en"
+
+[flags]
+care = balanced
+slang = on
+confusables = on
+phonetic = on
+delayed = on
+
+[protect]
+asap
+tbd
+fyi
+wip
+faq
+bcc
+eow
+eom
+ytd
+yoy
+lgtm
+eta
+eod
+ooo
+okr
+okrs
+kpi
+kpis
+sla
+nda
+qbr
+pto
+rfp
+rfc
+saas
+b2b
+b2c
+roi
+acct
+accts
+aob
+bdr
+brd
+cac
+crm
+csat
+cta
+cto
+ctr
+eob
+fte
+ftes
+gl
+gtm
+loi
+nrn
+raci
+seo
+sme
+swe
+tco
+wfo
+
+[replace]
+pls -> please
+thx -> thanks
+wfh -> working from home
+lmk -> let me know
+yw -> you're welcome
+tmr -> tomorrow
+mtg -> meeting
+mtgs -> meetings
+appt -> appointment
+appts -> appointments
+mgmt -> management
+dept -> department
+
+[words]
+accrual
+accruals
+actionable
+amortization
+amortize
+attendee
+biweekly
+capex
+deliverable
+deliverables
+depreciation
+ebitda
+headcount
+invoices
+invoicing
+kickoff
+liaise
+liaison
+monitoring
+offboarding
+offsite
+onboarding
+onsite
+opex
+payable
+payables
+prioritization
+proactive
+proactively
+receivable
+receivables
+remittance
+renewals
+rescheduling
+roadmap
+signatories
+signatory
+solvency
+synergies
+synergy
+teleconference
+timelines
+timesheet
+timesheets
+turnaround
+upskilling
+videoconference
+webinar
+webinars
+workflows
