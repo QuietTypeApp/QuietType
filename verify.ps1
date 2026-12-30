@@ -36,7 +36,7 @@ try {
             'habits_store_test' { 'windows/habits_store_test.cpp','core/english.cpp','-lcrypt32','-lshell32' }
             'engine_probe' { 'tests/engine_probe.cpp','core/engine.cpp','-Ibuild' }
             'spaces_probe' { 'tests/spaces_probe.cpp','core/engine.cpp','core/english.cpp','-Ibuild' }
-            'QuietTypeLive' { 'windows/live.cpp','core/engine.cpp','core/english.cpp','build/app.res','-Ibuild','-luser32','-lgdi32','-lcomdlg32','-lole32','-loleaut32','-lshell32','-ladvapi32','-luuid','-lcrypt32','-lcomctl32','-lversion','-Wl,--subsystem,windows','-s' }
+            'QuietTypeLive' { 'windows/live.cpp','core/engine.cpp','core/english.cpp','build/app.res','-Ibuild','-luser32','-lgdi32','-lcomdlg32','-lole32','-loleaut32','-loleacc','-lshell32','-ladvapi32','-luuid','-lcrypt32','-lcomctl32','-lversion','-Wl,--subsystem,windows','-s' }
             'tests' { 'tests/tests.cpp','core/english.cpp' }
             'control_test' { 'windows/control_test.cpp','core/english.cpp','-luser32' }
             'store_test' { 'windows/store_test.cpp','core/english.cpp','-luser32','-lole32' }

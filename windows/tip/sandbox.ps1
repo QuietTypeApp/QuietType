@@ -4,7 +4,7 @@
 # -Managed skips TSF registration and tests a guest-only synthetic spelling list.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\tip\sandbox.ps1 [-KeepOpen]
 [CmdletBinding()]
-param([switch]$KeepOpen, [switch]$Managed, [switch]$Inventory, [switch]$Delivery, [switch]$RangeTest, [switch]$IncludeDelimiter, [switch]$SpaceState, [switch]$Hybrid, [switch]$Live, [ValidateSet('edge','chrome','notepad','wordpad','first','learn','install')][string]$App = 'edge', [int]$TimeoutMinutes = 30)
+param([switch]$KeepOpen, [switch]$Managed, [switch]$Inventory, [switch]$Delivery, [switch]$RangeTest, [switch]$IncludeDelimiter, [switch]$SpaceState, [switch]$Hybrid, [switch]$Live, [ValidateSet('edge','chrome','notepad','wordpad','writer','first','learn','install')][string]$App = 'edge', [int]$TimeoutMinutes = 30)
 if ($Hybrid -and ($SpaceState -or $IncludeDelimiter -or $RangeTest -or $Managed -or $Inventory -or $Delivery)) { throw 'Choose a single experiment' }
 if ($Live -and ($Hybrid -or $SpaceState -or $IncludeDelimiter -or $RangeTest -or $Managed -or $Inventory -or $Delivery)) { throw 'Choose a single experiment' }
 if ($SpaceState) { $IncludeDelimiter=$true }
@@ -34,12 +34,8 @@ try {
     if ($Live) { $flags += '-DQT_LIVE' }
     if ($SpaceState) { $flags += '-DQT_SPACE_STATE' }
     if ($IncludeDelimiter) { $flags += '-DQT_INCLUDE_DELIMITER' }
-    if ($Inventory) {
-        if ($Managed) { throw 'Choose a single experiment' }
-        & $zig c++ @flags windows/tip/capabilities.cpp -lole32 -loleaut32 -loleacc -luuid -luser32 -o "$bin/inventory.exe"
-        if ($LASTEXITCODE) { throw 'Inventory build failed' }
-        Copy-Item windows/tip/capabilities.cmd "$bin/run.cmd"
-        Copy-Item windows/tip/inventory.ps1 $bin
+    # LibreOffice needs these Microsoft libraries, which the guest lacks.
+    if ($Inventory -or $App -eq 'writer') {
         New-Item -ItemType Directory "$bin/runtime" | Out-Null
         foreach ($dll in 'msvcp140','msvcp140_1','msvcp140_2','vcruntime140','vcruntime140_1','concrt140','msvcp140_atomic_wait','msvcp140_codecvt_ids') {
             $path = "$env:windir/System32/$dll.dll"
@@ -50,6 +46,13 @@ try {
             }
             Copy-Item $path "$bin/runtime"
         }
+    }
+    if ($Inventory) {
+        if ($Managed) { throw 'Choose a single experiment' }
+        & $zig c++ @flags windows/tip/capabilities.cpp -lole32 -loleaut32 -loleacc -luuid -luser32 -o "$bin/inventory.exe"
+        if ($LASTEXITCODE) { throw 'Inventory build failed' }
+        Copy-Item windows/tip/capabilities.cmd "$bin/run.cmd"
+        Copy-Item windows/tip/inventory.ps1 $bin
         '<!doctype html><textarea autofocus></textarea>' | Set-Content "$bin/blank.html" -Encoding ascii
     } else {
         if ($Delivery) {
@@ -70,7 +73,7 @@ try {
                 Copy-Item build/QuietTypeLive.exe "$bin/QuietTypeSetup.exe" # the name makes it the installer
                 Copy-Item windows/tip/install.ps1 $bin
             }
-            & $zig c++ @flags -DQT_GUEST -Ibuild windows/live.cpp core/engine.cpp core/english.cpp build/app.res -luser32 -lgdi32 -lcomdlg32 -lole32 -loleaut32 -lshell32 -ladvapi32 -luuid -lcrypt32 -lcomctl32 -lversion '-Wl,--subsystem,windows' -o "$bin/live.exe"
+            & $zig c++ @flags -DQT_GUEST -Ibuild windows/live.cpp core/engine.cpp core/english.cpp build/app.res -luser32 -lgdi32 -lcomdlg32 -lole32 -loleaut32 -loleacc -lshell32 -ladvapi32 -luuid -lcrypt32 -lcomctl32 -lversion '-Wl,--subsystem,windows' -o "$bin/live.exe"
             if ($LASTEXITCODE) { throw 'Live build failed' }
         } elseif ($Managed) {
             & $zig c++ @flags -DMANAGED_FIXTURE windows/spelling_probe.cpp core/english.cpp -lole32 -o "$bin/probe.exe"
@@ -99,7 +102,7 @@ try {
     $chrome = "$env:ProgramFiles\Google\Chrome\Application"
     if (Test-Path "$chrome\chrome.exe") { $maps += Map $chrome 'C:\qt\chrome' $true }
     $office = "$env:ProgramFiles\LibreOffice"
-    if ($Inventory -and (Test-Path "$office\program\soffice.exe")) { $maps += Map $office 'C:\qt\office' $true }
+    if (($Inventory -or $App -eq 'writer') -and (Test-Path "$office\program\soffice.exe")) { $maps += Map $office 'C:\qt\office' $true }
 
     $wsb = Join-Path $run 'QuietType.wsb'
     @"

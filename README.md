@@ -154,7 +154,7 @@ QuietType uses a Windows keyboard hook, checks the focused field and sends repla
 
 | Data | Where it lives |
 | --- | --- |
-| Current word, two preceding words, up to 64 characters of line context and the last edit for undo | In memory. A click, keyboard command or focus change clears typing context. Input can arrive while Windows checks the field. A negative result discards it. |
+| Current word, two preceding words, up to 64 characters of line context and the last edit for undo | In memory. A click, keyboard command or focus change clears typing context, except a word in progress when an app reports a new field. Input can arrive while Windows checks the field. A negative result discards it. |
 | Up to 32 recurring typo samples when suggestions are enabled, or up to 32 session exceptions with learning off | In memory until exit. |
 | Saved exceptions and seven counts of typing habits | Up to 500 exceptions per language in `QuietType-learned-v1*.dat`. Review or clear them in **Learned**. |
 | Settings, per-app rules (including app names), fixed and undone totals and their start date | Stored without encryption in your Windows user registry. |

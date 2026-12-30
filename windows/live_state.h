@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include "session.h"
 #include "scintilla.h"
+#include "accessible_text.h"
 #include "claim.h"
 #include "lang_packs.h"
 #include "habits_store.h"
@@ -50,8 +51,8 @@ HANDLE ask{},checked{},prove{},proved{},wake{};
 constinit quiet::ClaimBox claims; // the word or phrase awaiting proof
 DWORD hookThread{};             // set before the first key can arrive
 HWND window{},lastForeground{};
-HWND focusWindow{};
-LONG focusObject{},focusChild{};
+HWND volatile focusWindow{};    // the last focus notice, also read by the worker
+volatile LONG focusObject{},focusChild{};
 DWORD wordTime{};              // when the current word began, in the system tick clock
 volatile LONG lateFocus{},midWordFocus{},bgFocus{};
 #ifdef QT_GUEST

@@ -498,6 +498,17 @@ public:
         memset(splitFrom,0,sizeof splitFrom); memset(splitFirst,0,sizeof splitFirst); splitDist=0;
         sentenceStart=false; capitalNext=capitalLine=maybeStop=false; tryStart=true; codeScore=0; lost=true;
     }
+    // The focus may have moved while a word was typed, but some apps only announce late where it already was.
+    // The letters are kept and, as after a click, nothing is changed unless the host confirms the whole word.
+    void unsure() {
+        char16_t kept[sizeof word/sizeof *word]{};
+        const size_t size=overflow ? 0 : n;
+        memcpy(kept,word,size*sizeof *word);
+        reset();
+        memcpy(word,kept,size*sizeof *word);
+        n=size;
+        memset(kept,0,sizeof kept);
+    }
     // The caret is now at the start of a fresh word: Enter, Tab.
     void fresh() { reset(); sentenceStart=true; capitalNext=capitalLine=true; lost=false; }
     bool canUndo() const { return beforeLength!=0; }

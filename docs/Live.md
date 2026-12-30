@@ -22,12 +22,12 @@
 - Ctrl+Shift+Space, or a click on the tray icon, turns it off and on. Blue means on, grey means off. Right-click for the flyout menu, or open Settings for caution levels, languages, packs, apps, My Words and Learned. The sidebar footer opens About QuietType. "Change..." in Settings picks other keys: at least two of Ctrl, Alt and Shift plus one more. While QuietType runs, other programs do not receive the shortcut.
 - Built-in English is active when the Windows keyboard is English; other installed `.qtpk` languages follow the keyboard layout automatically (or can be pinned in Settings, Languages). Unsupported keyboard languages are left alone.
 - Skips password fields, browser address bars, password managers, elevated apps and the apps that are switched off (see Choosing apps). If Windows cannot say what a field is, nothing is changed. The first letters in a new field may arrive before Windows has answered. They are held in memory only, and wiped the moment the answer is no. A later "no" for the same field beats an earlier "yes" and cancels every correction still waiting.
-- After a click or arrow key the word at the caret is unknown. It is edited only if Windows confirms that exactly this word, with a boundary on both sides, sits at the caret.
+- After a click or arrow key the word at the caret is unknown. It is edited only if Windows confirms that exactly this word, with a boundary on both sides, sits at the caret. Apps answer through UI Automation or, where they offer no text there, through IAccessible2, the standard screen readers use (LibreOffice).
 - ALL CAPS, URLs, identifiers, words with digits and clipped forms such as "lookin" are never changed. Capitalised words need far stronger evidence because they are often names.
 
 ## Privacy
 
-In memory: the current word, the two before it, at most the last 64 characters of the current line (to tell whether a sentence just ended, and for the word before the previous one), and the last change, for Ctrl+Z. All of it is wiped at a click, a shortcut or a change of window or field. Kept until you quit: up to 32 typos you repaired by hand (only if suggestions are on), and with learning off up to 32 words whose fix you undid. There is no log and no network code. The first start asks for consent and defaults to No.
+In memory: the current word, the two before it, at most the last 64 characters of the current line (to tell whether a sentence just ended, and for the word before the previous one), and the last change, for Ctrl+Z. All of it is wiped at a click, a shortcut or a change of window or field. One exception: when an app reports a new field in the middle of a word, the letters of that word stay until the field is judged, since some apps report late where you already were. They are wiped if the field is refused. Kept until you quit: up to 32 typos you repaired by hand (only if suggestions are on), and with learning off up to 32 words whose fix you undid. There is no log and no network code. The first start asks for consent and defaults to No.
 
 Two things are saved, in `%LOCALAPPDATA%\QuietType\QuietType-learned-v1.dat` (and `-<code>.dat` for extra languages), encrypted for the Windows account: the words whose fix was undone (at most 500 per language) and seven counters, one per kind of slip. Other programs running as the same user could still decrypt it. Settings → Learned shows both, lets you allow a word again, and can forget everything and delete the file.
 
@@ -44,7 +44,7 @@ Two things are saved, in `%LOCALAPPDATA%\QuietType\QuietType-learned-v1.dat` (an
 
     powershell -NoProfile -ExecutionPolicy Bypass -File windows/tip/sandbox.ps1 -Live -App notepad
 
-Apps: `edge`, `chrome`, `notepad`, `wordpad`, `first` (first word after a click), `install` (the real installer) and `learn` (undo and self-repair, then a restart). Keep the Sandbox window open. It may sit behind other windows, but minimizing it or locking the PC stops guest input. `window.txt` in the run folder records that. Host Caps Lock can carry over into the guest.
+Apps: `edge`, `chrome`, `notepad`, `wordpad`, `writer` (LibreOffice, if installed on the host), `first` (first word after a click), `install` (the real installer) and `learn` (undo and self-repair, then a restart). Keep the Sandbox window open. It may sit behind other windows, but minimizing it or locking the PC stops guest input. `window.txt` in the run folder records that. Host Caps Lock can carry over into the guest.
 
 The guest build also follows scripted keys and refuses to run outside Sandbox. A real hardware keyboard has not been tested.
 

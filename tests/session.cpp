@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "session.h"
 #include "../windows/scintilla.h"
+#include "../windows/accessible_text.h"
 
 static unsigned checks,failures;
 struct Editor {
@@ -150,6 +151,12 @@ int main() {
     { Editor e; EXPECT(e.type("ab teh\b\b\b\bteh "),"abteh "); }
     // Unknown caret position: nothing until a new word starts.
     { Editor e; e.type("te"); e.s.reset(); EXPECT(e.type("h teh "),"teh the "); }
+    // A late focus notice in the middle of a word: the letters stay, but only a confirmed word is changed.
+    { Editor e; e.type("te"); e.s.unsure(); EXPECT(e.type("h teh "),"teh the "); }
+    { Editor e; e.s.reset(); e.type("te"); e.s.unsure(); e.type("h");
+      char16_t span[80]{}; CHECK(e.s.needsProof() && e.s.proofSpan(span)==3 && span[0]==u't' && span[2]==u'h');
+      const auto a=e.s.space(true,[]{ return true; },[]{ return true; }); CHECK(a.swallow); e.apply(a); EXPECT(e,"the "); }
+    { Editor e; e.type("about m "); e.s.unsure(); EXPECT(e.type("house "),"about m house "); }
     { Editor e; e.permitted=false; EXPECT(e.type("teh mesage "),"teh mesage "); }
     { Editor e; EXPECT(e.type("teh\nteh "),"the\nthe "); }
     // Enter fixes the last word (with punctuation and previous-word context), clears context, and never arms Ctrl+Z replay.
@@ -879,6 +886,30 @@ int main() {
                 CHECK(silent ? !ok && !definitive && !first && !stop : ok==x.ok && first==x.first && stop==x.stop);
             }
         }
+    }
+
+    // The same for a paragraph read through IAccessible2. A piece of a line, such as a link, has no edges of its own.
+    {
+        struct Case { const char16_t* before; char16_t after; bool ok,first,stop,wholeOnly; };
+        const Case cases[]={{u"will",0,true,true,false,true},{u"will",u' ',true,true,false,true},{u"will",u'x',false,false,false,false},
+            {u"some will",0,true,false,false,true},{u"some will",u' ',true,false,false,false},{u"some will",u'd',false,false,false,false},
+            {u"goodwill",0,false,false,false,false},{u"Done. will",u' ',true,false,true,false},{u"Ask Mr. will",u' ',true,false,false,false},
+            {u"one\nwill",u'\n',true,true,false,false},{u"a\u00a0will",u' ',true,false,false,false},{u"\ufffcwill",u' ',false,false,false,false},
+            {u"some will",u'\ufffc',false,false,false,false},{u"Done. wil",0,false,false,false,false},{u"wil",0,false,false,false,false},{u"",0,false,false,false,false}};
+        for (const auto& x : cases) for (int whole=0;whole<2;++whole) {
+            bool definitive=false,first=false,stop=false;
+            size_t size=0;
+            while (x.before[size]) ++size;
+            const bool ok=quiet::textProof(x.before,size,true,whole!=0,x.after,u"will",4,true,definitive,first,stop);
+            const bool want=x.ok && (whole || !x.wholeOnly);
+            CHECK(ok==want && (!ok || (first==x.first && stop==x.stop && definitive)));
+        }
+        bool definitive=true,first=false,stop=false; // the last letter may still arrive, so asking again can help
+        CHECK(!quiet::textProof(u"Done. wil",9,true,true,0,u"will",4,true,definitive,first,stop) && !definitive);
+        // Only the end of a long paragraph was read: its end still counts, its beginning does not.
+        CHECK(quiet::textProof(u"on. will",8,false,true,0,u"will",4,true,definitive,first,stop) && !first && stop);
+        CHECK(!quiet::textProof(u"on will",7,false,false,0,u"will",4,true,definitive,first,stop));
+        CHECK(!quiet::textProof(u"will",4,false,true,0,u"will",4,true,definitive,first,stop));
     }
 
     // Words added by a pack: known, corrected to, and only while the pack is on.

@@ -321,7 +321,11 @@ void CALLBACK onFocus(HWINEVENTHOOK,DWORD,HWND h,LONG object,LONG child,DWORD,DW
             GetAncestor(h,GA_ROOT)==top,static_cast<long>(when-wordTime));
     }
 #endif
-    moved();
+    if (typing && top && top==lastForeground) {
+        session.unsure();
+        InterlockedIncrement(&field);
+        SetEvent(ask);
+    } else moved();
 }
 
 DWORD WINAPI hooks(void*) {

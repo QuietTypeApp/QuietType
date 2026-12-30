@@ -688,6 +688,120 @@ void browser(const wchar_t* name, const wchar_t* exe, const wchar_t* page) {
     }
 }
 
+#ifdef QT_LIVE
+// LibreOffice Writer with its own corrections left on, as people have it. One case per paragraph, then the
+// document is saved and the file is compared, so the result does not depend on how QuietType reads the text.
+size_t paragraphs(const wchar_t* file,char (&text)[40][96]) {
+    static char raw[1u<<20];
+    FILE* f=_wfopen(file,L"rb");
+    if (!f) return 0;
+    raw[fread(raw,1,sizeof raw-1,f)]=0;
+    fclose(f);
+    if (!strstr(raw,"</office:document>")) return 0; // still being written
+    size_t count=0;
+    for (const char* p=strstr(raw,"<office:text");p && count<40;) {
+        p=strstr(p,"<text:p");
+        if (!p) break;
+        size_t n=0;
+        const char* end=strchr(p,'>');
+        if (!end) break;
+        const bool empty=end[-1]=='/';
+        const char* close=empty ? end : strstr(end,"</text:p>");
+        if (!close) break;
+        for (const char* c=end+1;c<close && n<95;++c) {
+            if (*c=='<') { if (!strncmp(c,"<text:s/>",9)) text[count][n++]=' '; while (c<close && *c!='>') ++c; }
+            else text[count][n++]=*c;
+        }
+        text[count++][n]=0;
+        p=close;
+    }
+    return count;
+}
+void writer() {
+    const bool on=!strcmp(mode,"on");
+    wchar_t file[MAX_PATH],command[1024],folder[MAX_PATH];
+    swprintf(file,MAX_PATH,L"C:\\qtl\\writer-%hs.fodt",mode);
+    swprintf(folder,MAX_PATH,L"C:\\qtl\\lo-%hs",mode);
+    CreateDirectoryW(folder,nullptr);
+    wcscat(folder,L"\\user");
+    CreateDirectoryW(folder,nullptr);
+    wcscat(folder,L"\\registrymodifications.xcu");
+    if (FILE* f=_wfopen(folder,L"wb")) {
+        fputs("<?xml version=\"1.0\" encoding=\"UTF-8\"?><oor:items xmlns:oor=\"http://openoffice.org/2001/registry\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
+            "<item oor:path=\"/org.openoffice.Office.Common/Misc\"><prop oor:name=\"ShowTipOfTheDay\" oor:op=\"fuse\"><value>false</value></prop></item>"
+            "<item oor:path=\"/org.openoffice.Office.Common/Save/Document\"><prop oor:name=\"WarnAlienFormat\" oor:op=\"fuse\"><value>false</value></prop></item></oor:items>",f);
+        fclose(f);
+    }
+    if (FILE* f=_wfopen(file,L"wb")) {
+        fputs("<?xml version=\"1.0\" encoding=\"UTF-8\"?><office:document xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" "
+            "office:version=\"1.3\" office:mimetype=\"application/vnd.oasis.opendocument.text\"><office:body><office:text><text:p/></office:text></office:body></office:document>",f);
+        fclose(f);
+    }
+    WIN32_FILE_ATTRIBUTE_DATA before{},now{};
+    GetFileAttributesExW(file,GetFileExInfoStandard,&before);
+    swprintf(command,1024,L"\"C:\\qt\\office\\program\\soffice.exe\" --norestore --nologo --nofirststartwizard -env:UserInstallation=file:///C:/qtl/lo-%hs \"%ls\"",mode,file);
+    const HANDLE job=launch(command);
+    wchar_t title[24];
+    swprintf(title,24,L"writer-%hs",mode);
+    Find find{title,nullptr};
+    for (int i=0;i<300 && !find.found;++i) { Sleep(200); EnumWindows(findTitle,reinterpret_cast<LPARAM>(&find)); }
+    if (!find.found) { fprintf(out,"FAIL\t%s\twriter\tdoc\tlaunch\twindow not found\n",mode); ++failures; if (job) CloseHandle(job); return; }
+    Sleep(5000);
+    ShowWindow(find.found,SW_MAXIMIZE);
+    Sleep(1500);
+    requireDesktop();
+    RECT r{};
+    GetClientRect(find.found,&r);
+    const auto click=[&] { clickInto(find.found,find.found,r.right/2,r.bottom*2/3); };
+    click();
+    focusReport("writer","doc",find.found);
+    const auto away=[] { tap(VK_LEFT,60); tap(VK_RIGHT,60); }; // forgets what stands before the caret
+    struct Case { const char* name; const char* start; int left; const char* word; const char* off; const char* on; };
+    static const Case cases[]={
+        {"emptyParagraph","",0,"wht ","wht","What"},{"afterWord","alpha ",0,"wht ","alpha wht","Alpha what"},
+        {"afterStop","One two. ",0,"wht ","One two. Wht","One two. What"},{"insideWord","some",0,"hte ","somehte","somehte"},
+        {"beforeWord","gamma delta",5,"wht ","gamma wht delta","Gamma wht delta"},{"correctWord","alpha ",0,"some ","alpha some","Alpha some"},
+        {"laterWord","alpha ",-1,"wht ","alpha wht","Alpha what"},
+        {"longParagraph","alpha beta gamma delta alpha beta gamma delta ",0,"wht ","alpha beta gamma delta alpha beta gamma delta wht","Alpha beta gamma delta alpha beta gamma delta what"},
+        {"longStop","alpha beta gamma delta alpha beta gamma delta. ",0,"wht ","alpha beta gamma delta alpha beta gamma delta. Wht","Alpha beta gamma delta alpha beta gamma delta. What"}};
+    constexpr size_t kinds=sizeof cases/sizeof *cases,rounds=3;
+    for (size_t round=0;round<rounds;++round) for (size_t i=0;i<kinds;++i) {
+        const Case& c=cases[i];
+        if (round || i) type("\n");
+        type(c.start,25);
+        if (!round && !i) click();
+        else if (!*c.start) { tap(VK_LEFT,60); tap(VK_RIGHT,60); }
+        else if (c.left>0) for (int j=0;j<c.left;++j) tap(VK_LEFT,40);
+        else if (!c.left) away();
+        Sleep(250);
+        type(c.word,round==1 ? 12 : 50);
+        Sleep(300);
+        if (c.left>0) tap(VK_END,60);
+    }
+    Sleep(500);
+    chord(VK_CONTROL,'S');
+    static char got[40][96];
+    size_t count=0;
+    for (int i=0;i<60 && !count;++i) {
+        Sleep(250);
+        GetFileAttributesExW(file,GetFileExInfoStandard,&now);
+        if (CompareFileTime(&before.ftLastWriteTime,&now.ftLastWriteTime)) count=paragraphs(file,got);
+    }
+    if (count!=rounds*kinds) { fprintf(out,"FAIL\t%s\twriter\tdoc\tsaved\tparagraphs=%zu\n",mode,count); ++failures; }
+    for (size_t i=0;i<count;++i) {
+        const Case* c=i<rounds*kinds ? &cases[i%kinds] : nullptr;
+        // Writer gives the very first word its own capital.
+        const char* want=!c ? "" : on ? c->on : i ? c->off : "Wht";
+        for (size_t n=strlen(got[i]);n && got[i][n-1]==' ';) got[i][--n]=0;
+        const bool pass=c && !strcmp(got[i],want);
+        if (!pass) ++failures;
+        fprintf(out,"%s\t%s\twriter\tdoc\t%s%zu\t[%s]\n",pass ? "PASS" : "FAIL",mode,c ? c->name : "extra",i/kinds,got[i]);
+    }
+    fflush(out);
+    if (job) CloseHandle(job);
+    Sleep(1500);
+}
+#endif
 void notepad(const char* app = "notepad", const wchar_t* exe = L"notepad.exe", const wchar_t* frameClass = L"Notepad", const wchar_t* editClass = L"Edit") {
     const HANDLE job = launch(exe);
     HWND frame{};
@@ -744,6 +858,7 @@ int wmain(int argc, wchar_t** argv) {
     wchar_t extra[16]{};
     GetEnvironmentVariableW(L"QT_APP",extra,16);
     if (!wcscmp(extra,L"notepad") || !wcscmp(extra,L"learn")) notepad();
+    if (!wcscmp(extra,L"writer")) writer();
     if (!wcscmp(extra,L"wordpad")) notepad("wordpad", L"\"C:\\Program Files\\Windows NT\\Accessories\\wordpad.exe\"", L"WordPadClass", L"RICHEDIT50W");
 #elif !defined QT_HYBRID
     if (strcmp(mode,"range")) notepad();

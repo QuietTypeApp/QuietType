@@ -22,20 +22,20 @@ const l2s=[pending.destinations[1],{asset:"ETH",network:"Arbitrum One",chainId:4
 assert(render(list(eth,...l2s,bnb),true).includes("Ethereum & EVM-compatible L2s<br>**BNB**"));
 assert(render(list(eth,...l2s,bnb),true).includes("including Base, Arbitrum and Optimism."));
 assert(!render(list(eth,...l2s.slice(1)),true).includes("including Base"));
-assert(table.includes("| Network | Address |"));
-assert(table.includes("| **ETH** · Ethereum, Base | Pending |"));
+assert(table.includes("**ETH** · Ethereum, Base\n\nPending\n"));
+assert(!table.includes("```")); // nothing to copy
 assert(!table.includes("Asset") && table.includes("stablecoins"));
 const shared=render(list(eth,bnb),true);
-assert(shared.includes("| **ETH** · Ethereum<br>**BNB** · BNB Smart Chain |"));
-assert.equal(shared.replaceAll("<wbr>","").split(eth.address).length,2);
+assert(shared.includes("**ETH** · Ethereum<br>**BNB** · BNB Smart Chain\n\n```\n"+eth.address+"\n```\n"));
+assert.equal(shared.split(eth.address).length,2);
 const separate=render(list(eth,{...bnb,address:"0x"+"ab".repeat(20)}),true);
-assert(separate.includes("| **ETH** · Ethereum |") && separate.includes("| **BNB** · BNB Smart Chain |"));
+assert(separate.includes("**ETH** · Ethereum\n\n```\n"+eth.address+"\n```\n") && separate.includes("**BNB** · BNB Smart Chain\n\n```\n0x"+"ab".repeat(20)+"\n```\n"));
 assert(table.includes("Zcash (shielded only)"));
 assert(!table.includes("null") && !table.includes("0x"));
-assert(!render(pending,false).includes("Pending |"));
+assert(!render(pending,false).includes("Pending"));
 assert(!render(list(eth,pending.destinations[1]),true).includes("Base"));
 for(const md of [true,false]){
-  const shown=render(list(eth,sol),md).replaceAll("<wbr>","");
+  const shown=render(list(eth,sol),md);
   assert(shown.includes(eth.address) && shown.includes(sol.address));
   assert(!render(list({...eth,address:null}),md).includes(eth.address));
   assert.throws(()=>render(list({...eth,address:"<script>"}),md));

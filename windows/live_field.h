@@ -1,6 +1,8 @@
 #pragma once
 // Worker thread: slow questions about the focused field. May it be edited, and does it show the word we expect?
 #include "live_state.h"
+#include <oleacc.h>
+#include <servprov.h>
 
 namespace {
 constexpr const wchar_t* appsKey=L"Software\\QuietType\\Apps"; // one value per app the user decided about
@@ -85,6 +87,127 @@ void warm(IUIAutomation* uia) {
 }
 
 bool space(wchar_t c) { return c==L' ' || c==L'\r' || c==L'\n' || c==L'\t' || c==0xa0 || c==0x2028 || c==0xfffc; }
+
+// The parts of IAccessible2 used here, in the order the standard gives them. Windows brings the code that carries
+// the calls to another program (ia2comproxy.dll). Where that is missing the question fails and nothing is changed.
+constexpr GUID idAccessible2{0xe89f726e,0xc4f4,0x4c19,{0xbb,0x19,0xb6,0x47,0xd7,0xfa,0x84,0x78}};
+constexpr GUID idAccessibleText{0x24fd2ffb,0x3aad,0x4a08,{0x83,0x35,0xa3,0xad,0x89,0xc0,0xfb,0x4b}};
+struct Accessible2 : IAccessible {
+    virtual HRESULT STDMETHODCALLTYPE nRelations(long*)=0;
+    virtual HRESULT STDMETHODCALLTYPE relation(long,IUnknown**)=0;
+    virtual HRESULT STDMETHODCALLTYPE relations(long,IUnknown**,long*)=0;
+    virtual HRESULT STDMETHODCALLTYPE role(long*)=0;
+};
+struct AccessibleText : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE addSelection(long,long)=0;
+    virtual HRESULT STDMETHODCALLTYPE attributes(long,long*,long*,BSTR*)=0;
+    virtual HRESULT STDMETHODCALLTYPE caretOffset(long*)=0;
+    virtual HRESULT STDMETHODCALLTYPE characterExtents(long,int,long*,long*,long*,long*)=0;
+    virtual HRESULT STDMETHODCALLTYPE nSelections(long*)=0;
+    virtual HRESULT STDMETHODCALLTYPE offsetAtPoint(long,long,int,long*)=0;
+    virtual HRESULT STDMETHODCALLTYPE selection(long,long*,long*)=0;
+    virtual HRESULT STDMETHODCALLTYPE text(long,long,BSTR*)=0;
+    virtual HRESULT STDMETHODCALLTYPE textBeforeOffset(long,int,long*,long*,BSTR*)=0;
+    virtual HRESULT STDMETHODCALLTYPE textAfterOffset(long,int,long*,long*,BSTR*)=0;
+    virtual HRESULT STDMETHODCALLTYPE textAtOffset(long,int,long*,long*,BSTR*)=0;
+    virtual HRESULT STDMETHODCALLTYPE removeSelection(long)=0;
+    virtual HRESULT STDMETHODCALLTYPE setCaretOffset(long)=0;
+    virtual HRESULT STDMETHODCALLTYPE setSelection(long,long,long)=0;
+    virtual HRESULT STDMETHODCALLTYPE nCharacters(long*)=0;
+};
+
+// The object that says it has the focus. The last focus notice names it. Before the first notice the window is
+// asked instead, but its answer can be out of date.
+IAccessible* focusedObject(HWND focus) {
+    const VARIANT self{.vt=VT_I4,.lVal=CHILDID_SELF};
+    const auto focused=[&](IAccessible* o) {
+        VARIANT state{};
+        const bool yes=SUCCEEDED(o->get_accState(self,&state)) && state.vt==VT_I4 && (state.lVal&STATE_SYSTEM_FOCUSED);
+        VariantClear(&state);
+        return yes;
+    };
+    IAccessible* now{};
+    const HWND from=focusWindow;
+    if (from && GetAncestor(from,GA_ROOT)==GetForegroundWindow()) {
+        VARIANT child{};
+        if (SUCCEEDED(AccessibleObjectFromEvent(from,static_cast<DWORD>(focusObject),static_cast<DWORD>(focusChild),&now,&child)) && now) {
+            const bool whole=child.vt==VT_I4 && child.lVal==CHILDID_SELF;
+            VariantClear(&child);
+            if (whole && focused(now)) return now;
+            now->Release();
+        }
+        now=nullptr;
+    }
+    if (FAILED(AccessibleObjectFromWindow(focus,static_cast<DWORD>(OBJID_CLIENT),IID_IAccessible,reinterpret_cast<void**>(&now)))) return nullptr;
+    // A window names a child, which may name its own.
+    for (int depth=0;now && depth<8;++depth) {
+        VARIANT v{};
+        IDispatch* child{};
+        IAccessible* next{};
+        if (FAILED(now->get_accFocus(&v))) break;
+        if (v.vt==VT_DISPATCH) { child=v.pdispVal; v.vt=VT_EMPTY; }
+        else if (v.vt==VT_I4 && v.lVal!=CHILDID_SELF) now->get_accChild(v,&child);
+        VariantClear(&v);
+        if (!child) break;
+        child->QueryInterface(IID_IAccessible,reinterpret_cast<void**>(&next));
+        child->Release();
+        if (!next) break;
+        now->Release();
+        now=next;
+    }
+    if (now && !focused(now)) { now->Release(); now=nullptr; }
+    return now;
+}
+
+// The same question for an app without a text pattern. Reads the word, one character on each side and,
+// only when a capital may be due, the few letters before it.
+bool accessibleProof(HWND focus,const quiet::Claim& asked,bool& definitive,bool& first,bool& stop) {
+    if (!focus || IsHungAppWindow(focus)) return false;
+    IAccessible* object=focusedObject(focus);
+    if (!object) return false;
+    VARIANT self{},state{},kind{};
+    self.vt=VT_I4;
+    IServiceProvider* provider{};
+    Accessible2* more{};
+    AccessibleText* text{};
+    bool ok=false;
+    // An unanswered question about a password counts as a yes.
+    if (SUCCEEDED(object->get_accState(self,&state)) && state.vt==VT_I4 && !(state.lVal&STATE_SYSTEM_PROTECTED) &&
+        SUCCEEDED(object->QueryInterface(IID_IServiceProvider,reinterpret_cast<void**>(&provider))) && provider &&
+        SUCCEEDED(provider->QueryService(IID_IAccessible,idAccessible2,reinterpret_cast<void**>(&more))) && more &&
+        SUCCEEDED(more->QueryInterface(idAccessibleText,reinterpret_cast<void**>(&text))) && text) {
+        long role{},caret=-1,count=-1,marked{},from{},to{};
+        object->get_accRole(self,&kind);
+        more->role(&role);
+        // Text field, document; heading, paragraph, section, text frame. Anything else may be a piece of a line.
+        const bool block=(kind.vt==VT_I4 && (kind.lVal==ROLE_SYSTEM_TEXT || kind.lVal==ROLE_SYSTEM_DOCUMENT)) ||
+            role==0x414 || role==0x41e || role==0x424 || role==0x429;
+        // Not knowing what is selected counts as a selection.
+        if (FAILED(text->nSelections(&marked)) || marked<0 || marked>1 ||
+            (marked && (FAILED(text->selection(0,&from,&to)) || from!=to))) definitive=true;
+        else if (SUCCEEDED(text->caretOffset(&caret)) && SUCCEEDED(text->nCharacters(&count)) && caret>0 && caret<=count) {
+            const long want=static_cast<long>(asked.length)+1+(asked.capital ? 24 : 0),start=caret>want ? caret-want : 0;
+            BSTR a{},b{};
+            if (SUCCEEDED(text->text(start,caret,&a)) && a && static_cast<long>(SysStringLen(a))==caret-start &&
+                (caret==count || (SUCCEEDED(text->text(caret,caret+1,&b)) && b && SysStringLen(b)==1))) {
+                static_assert(sizeof(wchar_t)==sizeof(char16_t));
+                ok=quiet::textProof(reinterpret_cast<const char16_t*>(a),SysStringLen(a),!start,block,b ? static_cast<char16_t>(b[0]) : u'\0',
+                    asked.text,asked.length,asked.capital,definitive,first,stop);
+            }
+            if (a) SecureZeroMemory(a,SysStringLen(a)*sizeof(wchar_t));
+            if (b) SecureZeroMemory(b,SysStringLen(b)*sizeof(wchar_t));
+            SysFreeString(a);
+            SysFreeString(b);
+        }
+    }
+    VariantClear(&state);
+    VariantClear(&kind);
+    if (text) text->Release();
+    if (more) more->Release();
+    if (provider) provider->Release();
+    object->Release();
+    return ok;
+}
 
 // True only if the caret follows exactly this word with a boundary on both sides.
 // Sets definitive=true when the control answered synchronously and retrying cannot help.
@@ -206,7 +329,7 @@ bool proof(IUIAutomation* uia,const quiet::Claim& asked,bool& definitive,bool& f
         }
         SysFreeString(a);
         SysFreeString(b);
-    }
+    } else if (e && !pattern) ok=accessibleProof(info.hwndFocus,asked,definitive,first,stop);
     if (left) left->Release();
     if (right) right->Release();
     if (all) all->Release();
