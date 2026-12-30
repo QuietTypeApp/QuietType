@@ -198,9 +198,22 @@ inline int install(bool silent) {
 inline int uninstall(bool silent,bool (*eraseLearned)()) {
     int forget=IDNO;
     if (!silent) {
-        forget=message(L"Remove QuietType?\n\nYes: remove it and all saved data (Learned, My Words, Packs, and Languages).\nNo: remove it but keep those for next time.",
-            MB_YESNOCANCEL|MB_DEFBUTTON3|MB_ICONQUESTION);
-        if (forget==IDCANCEL) return 1;
+        const TASKDIALOG_BUTTON buttons[]={{IDNO,L"Keep my data"},{IDYES,L"Remove everything"}};
+        TASKDIALOGCONFIG c{};
+        c.cbSize=sizeof c;
+        c.dwFlags=TDF_ALLOW_DIALOG_CANCELLATION|TDF_SIZE_TO_CONTENT|TDF_USE_HICON_MAIN;
+        c.hMainIcon=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1));
+        c.pszWindowTitle=L"QuietType";
+        c.pszMainInstruction=L"Uninstall QuietType?";
+        c.pszContent=L"Uninstalling removes the app and resets your settings.\n\n"
+            L"You can keep My Words, learned spellings, packs and languages for next time, "
+            L"or permanently delete them.";
+        c.pButtons=buttons;
+        c.cButtons=2;
+        c.dwCommonButtons=TDCBF_CANCEL_BUTTON;
+        c.nDefaultButton=IDCANCEL;
+        if (FAILED(TaskDialogIndirect(&c,&forget,nullptr,nullptr)) ||
+            (forget!=IDYES && forget!=IDNO)) return 1;
     }
     Paths p{};
     if (!paths(p)) return 1;

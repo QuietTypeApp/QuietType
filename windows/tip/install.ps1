@@ -122,6 +122,10 @@ Copy-Item $setup $exe -Force
 Start-Process $link; Start-Sleep 3
 Check 'replacedFile' ((Running) -eq 1 -and (On) -and (Taken 3 'K') -and (Value $run 'QuietType') -eq "`"$exe`"")
 
+$p=Start-Process $exe '--uninstall' -PassThru
+$w=Dialog 'QuietType' $p.Id
+Check 'cancelUninstall' ($w -and (Press $w 'Cancel') -and $p.WaitForExit(5000) -and (Test-Path $exe) -and (Running))
+
 # Failure must be visible and allow a retry. Only synthetic data in the guest.
 $packDir=Join-Path $env:LOCALAPPDATA 'QuietType\packs'
 New-Item -ItemType Directory -Force $packDir | Out-Null
@@ -129,7 +133,7 @@ $locked=[IO.File]::Open((Join-Path $packDir 'locked.qtpack'),'Create','Write','N
 try {
     $p=Start-Process $exe '--uninstall' -PassThru
     $w=Dialog 'QuietType' $p.Id
-    Check 'lockedRemoveRequest' ($w -and (Press $w 'Yes'))
+    Check 'lockedRemoveRequest' ($w -and (Press $w 'Remove everything'))
     Start-Sleep 2
     $w=Dialog 'QuietType' $p.Id
     if ($w) { $null=Press $w 'OK' }
@@ -139,7 +143,7 @@ try {
 $p=Start-Process $exe '--uninstall' -PassThru
 $w=Dialog 'QuietType' $p.Id
 Start-Sleep 1; Shot 'remove'
-Check 'removeButton' ($w -and (Press $w 'Yes'))
+Check 'removeButton' ($w -and (Press $w 'Remove everything'))
 Start-Sleep 2
 $w=Dialog 'QuietType' $p.Id
 if ($w) { $null=Press $w 'OK' }
@@ -149,6 +153,18 @@ Check 'learnedErased' (!(Test-Path "$env:LOCALAPPDATA\QuietType-learned-v1.dat")
 # Quiet install must not turn anything on: nobody has agreed yet.
 $p=Start-Process $setup '--silent' -PassThru -Wait
 Check 'silentInstall' ($p.ExitCode -eq 0 -and (Test-Path $exe) -and !(Running) -and !(Value $run 'QuietType') -and !(Value $app 'KeyboardConsent'))
+$sample=Join-Path $packDir 'sample.qtpack'
+New-Item -ItemType Directory -Force $packDir | Out-Null
+Set-Content $sample 'sample'
+$p=Start-Process $exe '--uninstall' -PassThru
+$w=Dialog 'QuietType' $p.Id
+Check 'keepButton' ($w -and (Press $w 'Keep my data'))
+Start-Sleep 2
+$w=Dialog 'QuietType' $p.Id
+if ($w) { $null=Press $w 'OK' }
+Check 'keptData' ((Gone) -and (Test-Path $sample) -and !(Test-Path $app))
+$p=Start-Process $setup '--silent' -PassThru -Wait
+Check 'reinstalled' ($p.ExitCode -eq 0 -and (Test-Path $exe))
 $p=Start-Process $exe '--uninstall --silent' -PassThru -Wait
 Check 'silentRemove' ($p.ExitCode -eq 0 -and (Gone))
 "SUMMARY`tinstall`tfailures=$script:failures" | Add-Content "$Out\results.txt" -Encoding ascii
