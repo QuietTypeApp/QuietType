@@ -4,7 +4,7 @@
 <h1 align="center">QuietType</h1>
 <p align="center">
   <strong>Offline autocorrect for Windows. QuietType never sends your typing anywhere.</strong><br>
-  Native C++ · No AI · No account · No telemetry
+  Fast native C++ · No AI · No account · No telemetry
 </p>
 <p align="center">
   <a href="https://quiettype.app/">quiettype.app</a> ·
@@ -19,7 +19,7 @@
 | :--- | :--- |
 | Thsi is teh mesage I wanted to send. | **This** is **the message** I wanted to send. |
 
-QuietType sits in the Windows tray. Type in a supported text field and press **Space** or **Enter**. It checks the word you just finished, uses nearby words to resolve some mistakes, and leaves uncertain spellings alone. You can keep typing in the same app, including in your browser. No extension required.
+QuietType sits in the Windows tray. Type in a supported text field and press **Space** or **Enter**. It checks the word you just finished, uses nearby words to resolve some mistakes, and leaves uncertain spellings alone. Most words are checked in well under a millisecond. You can keep typing in the same app, including in your browser. No extension required.
 
 > **Known side effect:** typing on any device without QuietType. Suddenly nothing fixes itself, adn yuo relaize it was nevr you.
 
