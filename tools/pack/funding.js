@@ -36,7 +36,8 @@ function render(data,markdown){
     '<p id="pending-funding">Donation addresses are not available yet.</p>';
   const notice="Check the network and compare the entire address in your wallet with the official listing before sending.";
   // Labels come from the allowlist and addresses contain only ASCII letters and digits.
-  if(markdown)return ["<details><summary>Crypto donation addresses</summary>","",notice,"",
+  // The Donate link at the top points inside, so the browser unfolds the list. GitHub adds user-content- to ids.
+  if(markdown)return ["<details><summary><strong>Crypto donation addresses</strong></summary>","",'<a id="donate"></a>'+notice,"",
     networkTable(data.destinations.filter(r=>r.address!==null)),"","</details>"].join("\n");
   return ["<p>"+notice+"</p>",...routes.map(r=>'<details><summary>'+r.label+'</summary><code>'+r.address+'</code><button aria-live="polite">Copy address</button></details>')].join("\n");
 }

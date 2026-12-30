@@ -12,7 +12,7 @@
   <a href="#packs">Packs</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#build-and-test">Build</a> ·
-  <a href="#support-quiettype">♥ Donate</a>
+  <a href="#user-content-donate">♥ Donate</a>
 </p>
 
 | You type | QuietType fixes it as you go |
@@ -170,9 +170,9 @@ User files live under `%LOCALAPPDATA%\QuietType\`. Windows DPAPI protects the tw
 QuietType is free. If it saves you a few backspaces, share it with a friend, [report a missed fix](#contributing) or help improve a pack.
 
 <!-- support:start -->
-<details><summary>Crypto donation addresses</summary>
+<details><summary><strong>Crypto donation addresses</strong></summary>
 
-Check the network and compare the entire address in your wallet with the official listing before sending.
+<a id="donate"></a>Check the network and compare the entire address in your wallet with the official listing before sending.
 
 | Network | Address |
 | --- | --- |
