@@ -174,13 +174,35 @@ QuietType is free. If it saves you a few backspaces, share it with a friend, [re
 
 <a id="donate"></a>Check the network and compare the entire address in your wallet with the official listing before sending.
 
-| Network | Address |
-| --- | --- |
-| **BTC** · Bitcoin | <code>bc1qeqgz3l6t<wbr>xmvpln3jkg6f<wbr>3x8dywh3e4zv<wbr>vpda60</code> |
-| **ETH** · Ethereum & EVM-compatible L2s<br>**BNB** · BNB Smart Chain | <code>0x2111c4a979<wbr>A72782d7256D<wbr>162Bb921f20F<wbr>b3214F</code> |
-| **SOL** · Solana | <code>5cgk44uv94jS<wbr>EPB2RWAZsE4M<wbr>2LyXtjUtDkCA<wbr>ohR4aBiS</code> |
-| **XMR** · Monero | <code>88oNNV2FJCLU<wbr>Cfkh2bFU9F3x<wbr>1joKWvPw6VUs<wbr>FZfGjGzsZN5y<wbr>3hrmBfn749nC<wbr>kzggwCZfBic6<wbr>bbS5kPd616h4<wbr>uqy33KuBpuA</code> |
-| **ZEC** · Zcash (shielded only) | <code>u1umn2w9f6l7<wbr>l5xdm090fmzm<wbr>e9x2tmhmz62l<wbr>nraf25x3upnp<wbr>2974mwtgfzt8<wbr>f2v5uzyu8e35<wbr>m4hstt08028v<wbr>73jgl94a249j<wbr>ahwukfwa7q</code> |
+**BTC** · Bitcoin
+
+```
+bc1qeqgz3l6txmvpln3jkg6f3x8dywh3e4zvvpda60
+```
+
+**ETH** · Ethereum & EVM-compatible L2s<br>**BNB** · BNB Smart Chain
+
+```
+0x2111c4a979A72782d7256D162Bb921f20Fb3214F
+```
+
+**SOL** · Solana
+
+```
+5cgk44uv94jSEPB2RWAZsE4M2LyXtjUtDkCAohR4aBiS
+```
+
+**XMR** · Monero
+
+```
+88oNNV2FJCLUCfkh2bFU9F3x1joKWvPw6VUsFZfGjGzsZN5y3hrmBfn749nCkzggwCZfBic6bbS5kPd616h4uqy33KuBpuA
+```
+
+**ZEC** · Zcash (shielded only)
+
+```
+u1umn2w9f6l7l5xdm090fmzme9x2tmhmz62lnraf25x3upnp2974mwtgfzt8f2v5uzyu8e35m4hstt08028v73jgl94a249jahwukfwa7q
+```
 
 Native coins, stablecoins and other compatible tokens are welcome on supported networks, including Base, Arbitrum and Optimism.
 
