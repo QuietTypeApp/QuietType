@@ -15,6 +15,11 @@
   <a href="#user-content-donate">♥ Donate</a>
 </p>
 
+<p align="center">
+  <img src="docs/quiettype.gif" width="720" alt="QuietType corrects typos as you type in notes, chat and email."><br>
+  <em>Animated demo. The highlights and correction counter are for illustration only.</em>
+</p>
+
 | You type | QuietType fixes it as you go |
 | :--- | :--- |
 | Thsi is teh mesage I wanted to send. | **This** is **the message** I wanted to send. |
