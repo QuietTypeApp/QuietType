@@ -44,7 +44,7 @@ body:
     id: setup
     attributes:
       label: QuietType version, app, keyboard layout, language and pack
-      placeholder: "Beta version, Notepad, US keyboard, English, no overlay"
+      placeholder: "1.0.0, Notepad, US keyboard, English, no overlay"
     validations:
       required: true
   - type: textarea

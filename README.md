@@ -30,15 +30,15 @@ QuietType sits in the Windows tray. Type in a supported text field and press **S
 
 ## Get started
 
-**[Download QuietType 1.0.0-beta.1 for Windows x64](https://github.com/QuietTypeApp/QuietType/releases/download/v1.0.0-beta.1/QuietTypeSetup-1.0.0-beta.1.exe)** · English included · [Release notes and checksums](https://github.com/QuietTypeApp/QuietType/releases/tag/v1.0.0-beta.1) · [Build from source](#build-and-test)
+**[Download QuietType 1.0.0 for Windows x64](https://github.com/QuietTypeApp/QuietType/releases/download/v1.0.0/QuietTypeSetup-1.0.0.exe)** · English included · [Release notes and checksums](https://github.com/QuietTypeApp/QuietType/releases/tag/v1.0.0) · [Build from source](#build-and-test)
 
 On a managed PC, check with IT before installing.
 
-**Windows security warnings.** Windows may warn you because the beta installer is unsigned. Antivirus software may also flag the way QuietType detects and corrects typing across apps. If you see a warning, stop and check the download source. Keep your security software enabled.
+**Windows security warnings.** Windows may warn you because the installer is unsigned. Antivirus software may also flag the way QuietType detects and corrects typing across apps. If you see a warning, stop and check the download source. Keep your security software enabled.
 
 1. **Install.** Verify the installer checksum, run it and review the first-run prompt.
 2. **Try it.** In a blank Notepad document, type `teh` followed by <kbd>Space</kbd>. You should see `the`.
-3. **Undo it.** Immediately press <kbd>Ctrl</kbd> + <kbd>Z</kbd>. You get `teh` back and QuietType leaves that spelling alone for the rest of the session.
+3. **Undo it.** Immediately press <kbd>Ctrl</kbd> + <kbd>Z</kbd>. You get `teh` back and QuietType leaves that spelling alone. With learning on, it remembers this after a restart.
 4. **Make it yours.** Start with **Balanced**. Pick **Strict** for fewer edits or **Eager** for more. Use **Apps** to turn correction off where it gets in the way.
 
 <details>

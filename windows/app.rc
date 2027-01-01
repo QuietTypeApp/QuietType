@@ -17,8 +17,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "QuietType - fixes typos as you type"
       VALUE "ProductName", "QuietType"
-      VALUE "FileVersion", "1.0.0-beta.1"
-      VALUE "ProductVersion", "1.0.0-beta.1"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "ProductVersion", "1.0.0"
     END
   END
   BLOCK "VarFileInfo"

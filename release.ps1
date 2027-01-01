@@ -1,7 +1,7 @@
 # Run from a fresh checkout of the exact approved tag. No network or publication.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$version = '1.0.0-beta.1'
+$version = '1.0.0'
 $tag = "v$version"
 if ((zig version) -ne '0.14.1') { throw 'Expected Zig 0.14.1' }
 if ((node --version) -ne 'v24.11.0') { throw 'Expected Node 24.11.0' }
@@ -16,7 +16,7 @@ New-Item -ItemType Directory -Path $dir | Out-Null
 $setup = "QuietTypeSetup-$version.exe"
 $source = "QuietType-$version-source.zip"
 Copy-Item build/QuietTypeLive.exe "$dir/$setup"
-Copy-Item docs/Beta-Notes.md "$dir/Beta-Notes.md"
+Copy-Item docs/Release-Notes.md "$dir/Release-Notes.md"
 # Git stores a local DOS timestamp alongside UTC. Keep both in UTC.
 $oldTZ = $env:TZ
 try {
@@ -33,7 +33,7 @@ try {
         if ($entry.LastWriteTime.DateTime.Ticks -ne $expected.Ticks) { throw 'ZIP timestamp is not UTC' }
     }
 } finally { $zip.Dispose() }
-$lines = foreach ($file in $setup,$source,'Beta-Notes.md') {
+$lines = foreach ($file in $setup,$source,'Release-Notes.md') {
     $digest = (Get-FileHash "$dir/$file" -Algorithm SHA256).Hash.ToLowerInvariant()
     "$digest  $file"
 }

@@ -56,7 +56,7 @@ The tray menu has "Fix typos in <app>" for the app you typed in last. The choice
 
 `verify.ps1` builds `build/QuietTypeLive.exe`. A copy named `QuietTypeSetup.exe` is the installer: the word "Setup" in the file name switches it. It installs for the current user in `%LOCALAPPDATA%\Programs\QuietType`, needs no administrator rights and appears in Windows Settings under Apps. Starting with Windows is checked by default on a fresh install (unchanged on updates) and can be toggled in Settings. `--silent` installs without turning it on. The file is not signed, so Windows may warn about it.
 
-An earlier installer triggered a Kaspersky behavioral alert on 22 December 2026. Its cause has not been independently confirmed. This beta is unsigned. If warned, stop and verify the source and checksum. Keep security software enabled. To update without the installer, exit QuietType, replace `QuietType.exe` in its folder and start it again.
+An earlier installer triggered a Kaspersky behavioral alert on 22 December 2026. Its cause has not been independently confirmed. The installer is unsigned. If warned, stop and verify the source and checksum. Keep security software enabled. To update without the installer, exit QuietType, replace `QuietType.exe` in its folder and start it again.
 
 ## My corrections
 
